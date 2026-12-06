@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spendwise – Personal Expense Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#14212b;--mute:#5d6b75;--line:#d5dedc;--acc:#0f766e;--accbg:#d9efec;--bad:#b4331f;--badbg:#fbe5e0;--code:#14212b;--codeink:#bfe8e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1719;--card:#17222a;--ink:#e6efee;--mute:#93a5ad;--line:#2a3a43;--acc:#4fd1c0;--accbg:#173a3a;--bad:#ff8a73;--badbg:#3a1f1b;--code:#0a1013;--codeink:#9fe0d6}}
+:root[data-theme="dark"]{--bg:#0f1719;--card:#17222a;--ink:#e6efee;--mute:#93a5ad;--line:#2a3a43;--acc:#4fd1c0;--accbg:#173a3a;--bad:#ff8a73;--badbg:#3a1f1b;--code:#0a1013;--codeink:#9fe0d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--mute)}
+.layers{display:flex;gap:6px;font-size:13px;flex-wrap:wrap}
+.layers span{background:var(--accbg);color:var(--acc);padding:4px 10px;border-radius:99px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.grid{grid-template-columns:340px 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{margin:0 0 12px;font-size:16px;font-weight:600}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+input,select,button{font:inherit;color:var(--ink)}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{background:var(--acc);color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer;width:100%;margin-top:14px}
+:root[data-theme="dark"] .btn{color:#06201d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#06201d}}
+.btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);margin-top:8px}
+.err{color:var(--bad);background:var(--badbg);padding:8px 10px;border-radius:8px;font-size:13px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat small{color:var(--mute);font-size:12px}
+.stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.bar.over i{background:var(--bad)}
+.cats .row{display:grid;grid-template-columns:100px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.cats .bar{margin:0}
+.cats .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.tools select,.tools input{width:auto;flex:1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.amt{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+th.r{text-align:right}
+.chip{background:var(--accbg);color:var(--acc);padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.ib{background:none;border:0;color:var(--mute);cursor:pointer;padding:4px 6px;border-radius:6px}
+.ib:hover{color:var(--acc);background:var(--accbg)}
+.ib.del:hover{color:var(--bad);background:var(--badbg)}
+.empty{text-align:center;color:var(--mute);padding:26px 0}
+.console{margin-top:16px;background:var(--code);color:var(--codeink);border-radius:12px;padding:14px;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.console h2{color:#fff;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.console .log{max-height:170px;overflow:auto}
+.console .e{color:#ff9d8a}
+.console p{margin:0 0 10px;color:#93a5ad;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Spendwise</h1>
+    <p>Personal expense tracker – working model</p>
+  </div>
+  <div class="layers"><span>Frontend: UI</span><span>Backend: REST-style API</span><span>Database: localStorage</span></div>
+</header>
+
+<div class="grid">
+  <aside>
+    <form class="card" id="form" novalidate>
+      <h2 id="formTitle">Add expense</h2>
+      <label for="title">Title</label><input id="title" placeholder="e.g. Groceries" maxlength="40">
+      <label for="amount">Amount (₹)</label><input id="amount" type="number" step="0.01" min="0" placeholder="0.00">
+      <label for="category">Category</label><select id="category"></select>
+      <label for="date">Date</label><input id="date" type="date">
+      <div class="err" id="err" hidden></div>
+      <button class="btn" id="saveBtn" type="submit">Add expense</button>
+      <button class="btn ghost" id="cancelBtn" type="button" hidden>Cancel edit</button>
+    </form>
+    <div class="card" style="margin-top:16px">
+      <h2>Monthly budget</h2>
+      <label for="budget">Budget for selected month (₹)</label>
+      <input id="budget" type="number" min="0" step="100" placeholder="e.g. 20000">
+    </div>
+  </aside>
+
+  <main>
+    <div class="stats">
+      <div class="stat"><small>Spent</small><b id="sSpent">₹0</b></div>
+      <div class="stat"><small>Remaining</small><b id="sLeft">–</b></div>
+      <div class="stat"><small>Transactions</small><b id="sCount">0</b></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Budget used</h2>
+      <div class="bar" id="budgetBar"><i style="width:0"></i></div>
+      <small id="budgetNote" style="color:var(--mute)">Set a budget to track progress.</small>
+      <h2 style="margin-top:18px">By category</h2>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="card">
+      <div class="tools">
+        <input type="month" id="month" aria-label="Month">
+        <select id="filter" aria-label="Filter by category"></select>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Title</th><th>Category</th><th class="r">Amount</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="console">
+  <h2>API activity</h2>
+  <p>Every action in the UI sends a request to the API layer, which validates it and reads or writes the database. Requests appear here.</p>
+  <div class="log" id="log"></div>
+</div>
+</div>
+
+<script>
+/* ========== LAYER 1 – DATABASE (persistent storage) ========== */
+const DB = {
+  read(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } },
+  write(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+};
+const mem = {expenses:null,budgets:null}; // in-memory copy, used if storage is unavailable
+
+/* ========== LAYER 2 – BACKEND (REST-style API: routing, validation, business logic) ========== */
+const CATEGORIES = ["Food","Transport","Rent","Bills","Shopping","Health","Entertainment","Other"];
+const API = {
+  _expenses(){ if(!mem.expenses) mem.expenses = DB.read("sw_expenses", []); return mem.expenses; },
+  _budgets(){ if(!mem.budgets) mem.budgets = DB.read("sw_budgets", {}); return mem.budgets; },
+  _save(){ DB.write("sw_expenses", mem.expenses); DB.write("sw_budgets", mem.budgets); },
+  validate(b){
+    if(!b.title || !b.title.trim()) return "Enter a title.";
+    const a = Number(b.amount);
+    if(!(a > 0)) return "Enter an amount greater than 0.";
+    if(!CATEGORIES.includes(b.category)) return "Choose a category.";
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return "Pick a date.";
+    return null;
+  },
+  request(method, path, body){
+    let res;
+    const parts = path.split("/").filter(Boolean); // e.g. ["expenses","12"]
+    if(parts[0] === "expenses"){
+      const list = this._expenses();
+      if(method === "GET" && parts.length === 1) res = {status:200, data:[...list].sort((a,b)=>b.date.localeCompare(a.date))};
+      else if(method === "POST"){
+        const err = this.validate(body);
+        if(err) res = {status:400, error:err};
+        else { const e = {id:Date.now(), title:body.title.trim(), amount:Math.round(Number(body.amount)*100)/100, category:body.category, date:body.date}; list.push(e); res = {status:201, data:e}; }
+      }
+      else if(method === "PUT"){
+        const i = list.findIndex(x=>x.id===+parts[1]); const err = this.validate(body);
+        if(i<0) res = {status:404, error:"Expense not found."};
+        else if(err) res = {status:400, error:err};
+        else { list[i] = {...list[i], title:body.title.trim(), amount:Math.round(Number(body.amount)*100)/100, category:body.category, date:body.date}; res = {status:200, data:list[i]}; }
+      }
+      else if(method === "DELETE"){
+        const i = list.findIndex(x=>x.id===+parts[1]);
+        if(i<0) res = {status:404, error:"Expense not found."};
+        else { list.splice(i,1); res = {status:200, data:{deleted:+parts[1]}}; }
+      }
+    }
+    else if(parts[0] === "budget"){
+      const b = this._budgets();
+      if(method === "GET") res = {status:200, data:{month:parts[1], amount:b[parts[1]] || 0}};
+      else if(method === "PUT"){ const v = Number(body.amount); if(v<0 || isNaN(v)) res = {status:400, error:"Budget must be 0 or more."}; else { b[parts[1]] = v; res = {status:200, data:{month:parts[1], amount:v}}; } }
+    }
+    else if(parts[0] === "summary"){            // business logic: totals per month and category
+      const m = parts[1], b = this._budgets();
+      const inMonth = this._expenses().filter(e=>e.date.startsWith(m));
+      const total = inMonth.reduce((s,e)=>s+e.amount,0);
+      const byCat = {}; inMonth.forEach(e=>byCat[e.category]=(byCat[e.category]||0)+e.amount);
+      const budget = b[m] || 0;
+      res = {status:200, data:{total, count:inMonth.length, byCat, budget, remaining: budget ? budget-total : null}};
+    }
+    res = res || {status:404, error:"Route not found."};
+    if(method !== "GET") this._save();
+    logReq(method, path, res);
+    return res;
+  }
+};
+
+/* ========== LAYER 3 – FRONTEND (UI rendering and events) ========== */
+const $ = id => document.getElementById(id);
+const inr = n => "₹" + Number(n).toLocaleString("en-IN", {maximumFractionDigits:2});
+const today = () => new Date().toISOString().slice(0,10);
+let editingId = null;
+
+function logReq(m, p, r){
+  const d = document.createElement("div");
+  const t = new Date().toLocaleTimeString();
+  d.innerHTML = `${t} &nbsp;${m} /${p.replace(/^\//,"")} &rarr; <span class="${r.status>=400?'e':''}">${r.status}</span>${r.error ? " – "+r.error : ""}`;
+  $("log").prepend(d);
+  while($("log").children.length > 30) $("log").lastChild.remove();
+}
+
+function render(){
+  const m = $("month").value, f = $("filter").value;
+  const all = API.request("GET","/expenses").data;
+  const rows = all.filter(e=>e.date.startsWith(m) && (f==="All" || e.category===f));
+  $("rows").innerHTML = rows.length ? rows.map(e=>`<tr>
+    <td>${e.date}</td><td>${esc(e.title)}</td><td><span class="chip">${e.category}</span></td>
+    <td class="amt">${inr(e.amount)}</td>
+    <td><button class="ib" data-edit="${e.id}" aria-label="Edit">Edit</button><button class="ib del" data-del="${e.id}" aria-label="Delete">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">No expenses for this view. Add one using the form.</td></tr>`;
+
+  const s = API.request("GET","/summary/"+m).data;
+  $("sSpent").textContent = inr(s.total);
+  $("sCount").textContent = s.count;
+  $("sLeft").textContent = s.budget ? inr(s.remaining) : "–";
+  $("sLeft").style.color = s.budget && s.remaining < 0 ? "var(--bad)" : "";
+  const pct = s.budget ? Math.min(100, s.total / s.budget * 100) : 0;
+  $("budgetBar").className = "bar" + (s.budget && s.total > s.budget ? " over" : "");
+  $("budgetBar").firstChild.style.width = pct + "%";
+  $("budgetNote").textContent = !s.budget ? "Set a budget to track progress."
+    : s.total > s.budget ? `Over budget by ${inr(s.total - s.budget)}.`
+    : `${Math.round(pct)}% of ${inr(s.budget)} used.`;
+
+  const cats = Object.entries(s.byCat).sort((a,b)=>b[1]-a[1]);
+  $("cats").innerHTML = cats.length ? cats.map(([c,v])=>`<div class="row"><span>${c}</span>
+    <div class="bar"><i style="width:${v/s.total*100}%"></i></div><span>${inr(v)}</span></div>`).join("")
+    : `<div class="empty" style="padding:8px 0">Nothing spent this month yet.</div>`;
+}
+const esc = s => s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function resetForm(){
+  editingId = null; $("form").reset(); $("date").value = today();
+  $("formTitle").textContent = "Add expense"; $("saveBtn").textContent = "Add expense";
+  $("cancelBtn").hidden = true; $("err").hidden = true;
+}
+function loadBudget(){ const b = API.request("GET","/budget/"+$("month").value).data.amount; $("budget").value = b || ""; }
+
+$("form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const body = {title:$("title").value, amount:$("amount").value, category:$("category").value, date:$("date").value};
+  const r = editingId ? API.request("PUT","/expenses/"+editingId, body) : API.request("POST","/expenses", body);
+  if(r.error){ $("err").textContent = r.error; $("err").hidden = false; return; }
+  if(body.date.slice(0,7) !== $("month").value){ $("month").value = body.date.slice(0,7); loadBudget(); }
+  resetForm(); render();
+});
+$("cancelBtn").onclick = resetForm;
+$("rows").addEventListener("click", ev => {
+  const ed = ev.target.dataset.edit, del = ev.target.dataset.del;
+  if(del){ API.request("DELETE","/expenses/"+del); if(editingId==del) resetForm(); render(); }
+  if(ed){
+    const e = API.request("GET","/expenses").data.find(x=>x.id==ed);
+    editingId = e.id; $("title").value = e.title; $("amount").value = e.amount; $("category").value = e.category; $("date").value = e.date;
+    $("formTitle").textContent = "Edit expense"; $("saveBtn").textContent = "Save changes"; $("cancelBtn").hidden = false; $("err").hidden = true;
+    $("title").focus();
+  }
+});
+$("budget").addEventListener("change", () => { API.request("PUT","/budget/"+$("month").value, {amount:$("budget").value || 0}); render(); });
+$("month").addEventListener("change", () => { loadBudget(); render(); });
+$("filter").addEventListener("change", render);
+
+/* ----- start-up: fill selects, seed demo data on first run ----- */
+$("category").innerHTML = CATEGORIES.map(c=>`<option>${c}</option>`).join("");
+$("filter").innerHTML = ["All",...CATEGORIES].map(c=>`<option>${c}</option>`).join("");
+$("month").value = today().slice(0,7);
+$("date").value = today();
+if(API._expenses().length === 0 && !DB.read("sw_seeded", false)){
+  const m = today().slice(0,7);
+  [["Monthly rent",12000,"Rent",3],["Groceries",2450,"Food",5],["Metro card",600,"Transport",6],["Electricity bill",1850,"Bills",8],["Dinner out",980,"Food",10]]
+    .forEach(([t,a,c,d])=>API.request("POST","/expenses",{title:t,amount:a,category:c,date:`${m}-${String(d).padStart(2,"0")}`}));
+  API.request("PUT","/budget/"+m,{amount:20000});
+  DB.write("sw_seeded", true);
+}
+loadBudget(); render();
+</script>
+</body>
+</html>
